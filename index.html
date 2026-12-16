@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudCalc — Інтерактивний калькулятор вартості ремонту</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #10b981;
+      --radius: 16px;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-label {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+    }
+
+    .area-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 12px;
+    }
+
+    .segment-btn {
+      border: none;
+      background: transparent;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .segment-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .range-wrap {
+      padding: 6px 0 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #dbeafe;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 4px solid #fff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
+      cursor: pointer;
+    }
+
+    .range-marks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .tiers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .tier {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      background: var(--surface);
+      text-align: left;
+    }
+
+    .tier:hover {
+      border-color: #93c5fd;
+    }
+
+    .tier.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .tier-name {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .tier-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .tier-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .extras {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .extra-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .extra-item:hover {
+      border-color: #93c5fd;
+    }
+
+    .extra-item.checked {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .extra-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .extra-left input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .extra-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .extra-cost {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+
+    .toggle-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .toggle-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    /* Summary panel */
+    .summary {
+      position: sticky;
+      top: 24px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: none;
+    }
+
+    .summary-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #93c5fd;
+      background: rgba(37, 99, 235, 0.2);
+      padding: 5px 10px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .total-label {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .total-price {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin: 4px 0 14px;
+      color: #ffffff;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .metric-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .metric-val {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .breakdown {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 16px 0;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .break-row {
+      display: flex;
+      justify-content: space-between;
+      color: #cbd5e1;
+    }
+
+    .break-row strong {
+      color: #fff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-reset {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-top: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+      max-width: 430px;
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      border: none;
+      background: var(--bg);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .modal-summary {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #1e3a8a;
+      margin: 12px 0 18px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+    }
+
+    .form-status {
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    .form-status.ok {
+      color: #059669;
+    }
+
+    .form-status.err {
+      color: #dc2626;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .tiers {
+        grid-template-columns: 1fr;
+      }
+      .extras {
+        grid-template-columns: 1fr;
+      }
+      .summary {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo">BC</div>
+        <div>
+          <div class="brand-title">BudCalc Pro</div>
+          <div class="brand-sub">Миттєвий онлайн-розрахунок ремонту квартири</div>
+        </div>
+      </div>
+      <div class="badge"><span class="dot"></span> Актуальні ціни 2026</div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <div class="section">
+          <div class="section-head">
+            <span class="section-label">1. Тип приміщення</span>
+          </div>
+          <div class="segment" id="propertySegment">
+            <button type="button" class="segment-btn active" data-coef="1.0" data-label="Новобудова">Новобудова</button>
+            <button type="button" class="segment-btn" data-coef="1.15" data-label="Вторинне житло">Вторинне житло (+15% демонтаж)</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <span class="section-label">2. Площа приміщення</span>
+            <span class="area-value" id="areaOutput">55 м²</span>
+          </div>
+          <div class="range-wrap">
+            <input type="range" id="areaRange" min="20" max="180" step="1" value="55">
+            <div class="range-marks">
+              <span>20 м²</span>
+              <span>60 м²</span>
+              <span>100 м²</span>
+              <span>140 м²</span>
+              <span>180 м²</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <span class="section-label">3. Пакет ремонту</span>
+          </div>
+          <div class="tiers" id="tiersContainer">
+            <button type="button" class="tier" data-rate="3200" data-days="0.45" data-name="Косметичний">
+              <div class="tier-name">Косметичний</div>
+              <div class="tier-price">3 200 грн/м²</div>
+              <div class="tier-desc">Оновлення стін, підлоги, освітлення</div>
+            </button>
+            <button type="button" class="tier active" data-rate="5800" data-days="0.8" data-name="Капітальний">
+              <div class="tier-name">Капітальний</div>
+              <div class="tier-price">5 800 грн/м²</div>
+              <div class="tier-desc">Повний цикл робіт під ключ</div>
+            </button>
+            <button type="button" class="tier" data-rate="9500" data-days="1.15" data-name="Дизайнерський">
+              <div class="tier-name">Дизайнерський</div>
+              <div class="tier-price">9 500 грн/м²</div>
+              <div class="tier-desc">Преміум-матеріали та складні вузли</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <span class="section-label">4. Додаткові опції</span>
+          </div>
+          <div class="extras" id="extrasContainer">
+            <label class="extra-item">
+              <span class="extra-left">
+                <input type="checkbox" data-type="fixed" data-price="18000" data-label="Тепла підлога">
+                <span class="extra-title">Тепла підлога</span>
+              </span>
+              <span class="extra-cost">+18 000 ₴</span>
+            </label>
+            <label class="extra-item">
+              <span class="extra-left">
+                <input type="checkbox" data-type="per_m2" data-price="450" data-label="Натяжні стелі">
+                <span class="extra-title">Натяжні стелі</span>
+              </span>
+              <span class="extra-cost">+450 ₴/м²</span>
+            </label>
+            <label class="extra-item">
+              <span class="extra-left">
+                <input type="checkbox" data-type="fixed" data-price="24000" data-label="Повна заміна електрики">
+                <span class="extra-title">Заміна електрики</span>
+              </span>
+              <span class="extra-cost">+24 000 ₴</span>
+            </label>
+            <label class="extra-item">
+              <span class="extra-left">
+                <input type="checkbox" data-type="per_m2" data-price="600" data-label="3D дизайн-проєкт">
+                <span class="extra-title">3D дизайн-проєкт</span>
+              </span>
+              <span class="extra-cost">+600 ₴/м²</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="section">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Додати чорнові матеріали (+35%)</div>
+              <div class="toggle-sub">Суміші, кабелі, труби, ґрунтовка та доставка</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="materialsToggle" checked>
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <aside class="card summary">
+        <span class="summary-tag">Попередній кошторис</span>
+        <div class="total-label">Орієнтовна вартість проєкту</div>
+        <div class="total-price" id="totalPrice">0 ₴</div>
+
+        <div class="metrics">
+          <div class="metric-box">
+            <div class="metric-label">Ціна за 1 м²</div>
+            <div class="metric-val" id="pricePerM2">0 ₴</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Термін робіт</div>
+            <div class="metric-val" id="estDays">0 днів</div>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <div class="break-row">
+            <span>Базові роботи</span>
+            <strong id="baseCost">0 ₴</strong>
+          </div>
+          <div class="break-row">
+            <span>Додаткові опції</span>
+            <strong id="extrasCost">0 ₴</strong>
+          </div>
+          <div class="break-row">
+            <span>Чорнові матеріали</span>
+            <strong id="materialsCost">0 ₴</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="openModalBtn">Отримати детальний кошторис</button>
+        <button type="button" class="btn-reset" id="resetBtn">Скинути параметри</button>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modalTitle">Запит на кошторис</h2>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Закрити">×</button>
+      </div>
+      <div class="modal-summary" id="modalSummary"></div>
+      <form id="leadForm" novalidate>
+        <div class="field">
+          <label for="clientName">Ваше ім’я</label>
+          <input type="text" id="clientName" placeholder="Олександр" maxlength="60" required>
+        </div>
+        <div class="field">
+          <label for="clientContact">Телефон або Telegram</label>
+          <input type="text" id="clientContact" placeholder="+380 (XX) XXX-XX-XX або @username" maxlength="60" required>
+        </div>
+        <button type="submit" class="btn-primary">Надіслати розрахунок</button>
+        <div class="form-status" id="formStatus"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        coef: 1.0,
+        propertyLabel: 'Новобудова',
+        area: 55,
+        rate: 5800,
+        daysPerM2: 0.8,
+        tierName: 'Капітальний',
+        includeMaterials: true
+      };
+
+      const areaRange = document.getElementById('areaRange');
+      const areaOutput = document.getElementById('areaOutput');
+      const propertyBtns = document.querySelectorAll('#propertySegment .segment-btn');
+      const tierBtns = document.querySelectorAll('#tiersContainer .tier');
+      const extraInputs = document.querySelectorAll('#extrasContainer input[type="checkbox"]');
+      const materialsToggle = document.getElementById('materialsToggle');
+
+      const totalPriceEl = document.getElementById('totalPrice');
+      const pricePerM2El = document.getElementById('pricePerM2');
+      const estDaysEl = document.getElementById('estDays');
+      const baseCostEl = document.getElementById('baseCost');
+      const extrasCostEl = document.getElementById('extrasCost');
+      const materialsCostEl = document.getElementById('materialsCost');
+
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalSummary = document.getElementById('modalSummary');
+      const openModalBtn = document.getElementById('openModalBtn');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const leadForm = document.getElementById('leadForm');
+      const formStatus = document.getElementById('formStatus');
+
+      function formatUAH(val) {
+        return Math.round(val).toLocaleString('uk-UA') + ' ₴';
+      }
+
+      function calculate() {
+        const base = state.area * state.rate * state.coef;
+
+        let extras = 0;
+        let extraDays = 0;
+        extraInputs.forEach((cb) => {
+          const item = cb.closest('.extra-item');
+          item.classList.toggle('checked', cb.checked);
+          if (cb.checked) {
+            const price = Number(cb.dataset.price);
+            extras += cb.dataset.type === 'per_m2' ? price * state.area : price;
+            extraDays += 4;
+          }
+        });
+
+        const materials = state.includeMaterials ? base * 0.35 : 0;
+        const total = base + extras + materials;
+        const perM2 = total / state.area;
+
+        const minDays = Math.max(10, Math.round(state.area * state.daysPerM2 + extraDays));
+        const maxDays = minDays + 10;
+
+        areaOutput.textContent = state.area + ' м²';
+        baseCostEl.textContent = formatUAH(base);
+        extrasCostEl.textContent = formatUAH(extras);
+        materialsCostEl.textContent = formatUAH(materials);
+        totalPriceEl.textContent = formatUAH(total);
+        pricePerM2El.textContent = formatUAH(perM2);
+        estDaysEl.textContent = minDays + '–' + maxDays + ' днів';
+
+        return { total, minDays, maxDays };
+      }
+
+      areaRange.addEventListener('input', () => {
+        state.area = Number(areaRange.value);
+        calculate();
+      });
+
+      propertyBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          propertyBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.coef = Number(btn.dataset.coef);
+          state.propertyLabel = btn.dataset.label;
+          calculate();
+        });
+      });
+
+      tierBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tierBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.rate = Number(btn.dataset.rate);
+          state.daysPerM2 = Number(btn.dataset.days);
+          state.tierName = btn.dataset.name;
+          calculate();
+        });
+      });
+
+      extraInputs.forEach((cb) => cb.addEventListener('change', calculate));
+
+      materialsToggle.addEventListener('change', () => {
+        state.includeMaterials = materialsToggle.checked;
+        calculate();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        state.coef = 1.0;
+        state.propertyLabel = 'Новобудова';
+        state.area = 55;
+        state.rate = 5800;
+        state.daysPerM2 = 0.8;
+        state.tierName = 'Капітальний';
+        state.includeMaterials = true;
+
+        areaRange.value = 55;
+        materialsToggle.checked = true;
+        propertyBtns.forEach((b, i) => b.classList.toggle('active', i === 0));
+        tierBtns.forEach((b, i) => b.classList.toggle('active', i === 1));
+        extraInputs.forEach((cb) => { cb.checked = false; });
+        calculate();
+      });
+
+      function openModal() {
+        const res = calculate();
+        modalSummary.textContent =
+          state.propertyLabel + ' · ' + state.area + ' м² · ' + state.tierName +
+          ' ремонт — ' + formatUAH(res.total) + ' (' + res.minDays + '–' + res.maxDays + ' днів)';
+        formStatus.textContent = '';
+        formStatus.className = 'form-status';
+        modalBackdrop.classList.add('open');
+        modalBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+        modalBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      openModalBtn.addEventListener('click', openModal);
+      closeModalBtn.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal();
+      });
+
+      leadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('clientName').value.trim();
+        const contact = document.getElementById('clientContact').value.trim();
+        if (name.length < 2 || contact.length < 5) {
+          formStatus.textContent = 'Будь ласка, коректно заповніть ім’я та контакт.';
+          formStatus.className = 'form-status err';
+          return;
+        }
+        formStatus.textContent = 'Демо-заявку сформовано! У реальному проєкті дані миттєво надходять у Telegram або CRM.';
+        formStatus.className = 'form-status ok';
+        leadForm.reset();
+      });
+
+      calculate();
+    })();
+  </script>
+</body>
+</html>
